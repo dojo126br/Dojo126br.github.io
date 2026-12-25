@@ -39,6 +39,10 @@
   .msg.erro{display:block;background:#3a1212;color:#ffb4b4}
   .msg.sucesso{display:block;background:#12351f;color:#a7f3c3}
   .msg a{color:var(--verde);font-weight:800}
+  .galeria{display:grid;gap:14px}
+  .galeria figure{margin:0}
+  .galeria img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--borda)}
+  .galeria figcaption{color:var(--cinza);font-weight:600;margin-top:6px;text-align:center}
   .rodape{text-align:center;color:var(--cinza);margin-top:26px;font-size:.95rem}
   .rodape a{color:var(--caramelo);font-weight:600;text-decoration:none}
   .fixo{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(10,10,10,.92);backdrop-filter:blur(6px)}
@@ -56,6 +60,15 @@
     </div>
     <p class="publico">Crianças e adultos</p>
   </header>
+
+  <section aria-labelledby="espaco">
+    <h2 id="espaco">Conheça o <span class="laranja">espaço</span></h2>
+    <div class="galeria">
+      <figure><img src="fachada.svg" alt="Fachada do Dojo 126" loading="lazy" /><figcaption>Fachada</figcaption></figure>
+      <figure><img src="tatame.svg" alt="Tatame do Dojo 126" loading="lazy" /><figcaption>Tatame</figcaption></figure>
+      <figure><img src="recepcao.svg" alt="Recepção do Dojo 126" loading="lazy" /><figcaption>Recepção</figcaption></figure>
+    </div>
+  </section>
 
   <section aria-labelledby="horarios">
     <h2 id="horarios">Grade de <span class="laranja">horários</span></h2>
