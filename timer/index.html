@@ -11,6 +11,9 @@
   body.verde{background:#0a2e12}
   body.vermelho{background:#3a0505}
   body.descanso{background:#2a1a00}
+  #agora{position:fixed;top:2.5vh;right:3vw;text-align:right;z-index:5}
+  #agoraHora{font-size:5vh;font-weight:bold;font-variant-numeric:tabular-nums;line-height:1}
+  #agoraData{font-size:2.2vh;color:#a8a29e;text-transform:capitalize;margin-top:.5vh}
   #logo{height:16vh;max-width:80vw;object-fit:contain;mix-blend-mode:screen}
   #fase{font-size:4.5vh;font-weight:bold;letter-spacing:.35em;text-transform:uppercase;color:#f97316;margin-top:1vh}
   body.verde #fase{color:#4ade80}
@@ -49,6 +52,7 @@
 </style>
 </head>
 <body>
+  <div id="agora"><div id="agoraHora">--:--</div><div id="agoraData"></div></div>
   <img id="logo" src="../logo-dojo126.svg" alt="Dojo 126">
   <div id="fase">Pronto</div>
   <div id="relogio">05:00</div>
@@ -227,6 +231,21 @@ document.addEventListener('keydown', function(e){
 });
 
 desenhar();
+
+// Relógio atual pequeno no canto, com data
+function atualizarAgora(){
+  var d = new Date();
+  var h = d.getHours(), m = d.getMinutes();
+  document.getElementById('agoraHora').textContent = (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  try {
+    document.getElementById('agoraData').textContent =
+      d.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
+  } catch(e) {
+    document.getElementById('agoraData').textContent = d.toLocaleDateString('pt-BR');
+  }
+}
+atualizarAgora();
+setInterval(atualizarAgora, 10000);
 </script>
 </body>
 </html>
