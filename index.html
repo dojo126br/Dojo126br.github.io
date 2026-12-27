@@ -12,8 +12,21 @@
     <meta name="theme-color" content="#000000" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dojo 126/martial arts</title>
-    <script type="module" crossorigin src="/assets/index-DlIz6PiS.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BIl_h35k.css">
+    <script>
+      // Cor de fundo salva neste aparelho (ver src/lib/bgTheme.ts):
+      // aplica antes da primeira pintura para não piscar a cor errada.
+      try {
+        var bgTheme = localStorage.getItem('dojo126-bg-theme')
+        var bgColors = { branco: '#ffffff', preto: '#000000', caramelo: '#7c4f24', 'verde-militar': '#454d1f' }
+        if (bgColors[bgTheme]) {
+          document.documentElement.dataset.bgTheme = bgTheme
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', bgColors[bgTheme])
+          document.documentElement.style.background = bgColors[bgTheme]
+        }
+      } catch (e) { /* sem armazenamento: fica o preto padrão */ }
+    </script>
+    <script type="module" crossorigin src="/assets/index-C7eI8Gky.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BVYc5eQv.css">
   </head>
   <body>
     <div id="root"></div>
