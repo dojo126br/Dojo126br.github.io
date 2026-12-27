@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer — Dojo 126/martial arts</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .3s}
+  body.verde{background:#0a2e12}
+  body.vermelho{background:#3a0505}
+  body.descanso{background:#2a1a00}
+  #logo{height:16vh;max-width:80vw;object-fit:contain;mix-blend-mode:screen}
+  #fase{font-size:4.5vh;font-weight:bold;letter-spacing:.35em;text-transform:uppercase;color:#f97316;margin-top:1vh}
+  body.verde #fase{color:#4ade80}
+  body.vermelho #fase{color:#f87171}
+  #relogio{font-size:34vh;font-weight:bold;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 40px rgba(255,255,255,.15)}
+  body.vermelho #relogio{color:#ff3b30;animation:pulsa .5s infinite alternate}
+  @keyframes pulsa{from{opacity:1}to{opacity:.55}}
+  #round{font-size:4vh;color:#d6d3d1;letter-spacing:.2em;text-transform:uppercase}
+  #controles{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;margin-top:3vh;padding:0 2vw}
+  button{background:#1c1917;color:#fff;border:2px solid #44403c;border-radius:14px;padding:1.6vh 2.2vw;font-size:2.6vh;font-weight:bold;cursor:pointer}
+  button:focus{outline:4px solid #f97316;border-color:#f97316}
+  button.principal{background:#f97316;border-color:#f97316;color:#000;font-size:3.2vh;padding:1.8vh 3.5vw}
+  #config{display:flex;gap:2.5vw;margin-top:2.5vh;flex-wrap:wrap;justify-content:center}
+  .campo{text-align:center}
+  .campo span{display:block;font-size:2vh;color:#a8a29e;text-transform:uppercase;letter-spacing:.15em;margin-bottom:.6vh}
+  .campo b{font-size:3.4vh;min-width:9vw;display:inline-block}
+  .campo button{padding:.8vh 1.4vw;font-size:2.6vh}
+  #spotify{display:none;position:fixed;inset:0;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:3vh}
+  #spotify.aberto{display:flex}
+  #spotify h2{font-size:4vh}
+  #spotify p{font-size:2.4vh;color:#d6d3d1;max-width:80vw;text-align:center;line-height:1.5}
+  #spotify input{width:min(80vw,700px);padding:1.6vh;font-size:2.4vh;border-radius:12px;border:2px solid #44403c;background:#1c1917;color:#fff}
+  #spotify iframe{width:min(90vw,760px);height:46vh;border:0;border-radius:16px;background:#121212}
+</style>
+</head>
+<body>
+  <img id="logo" src="../logo-dojo126.svg" alt="Dojo 126">
+  <div id="fase">Pronto</div>
+  <div id="relogio">05:00</div>
+  <div id="round">Round 1 de 5</div>
+
+  <div id="config">
+    <div class="campo"><span>Round</span><button data-ajuste="round,-30">−</button><b id="cfgRound">5:00</b><button data-ajuste="round,30">+</button></div>
+    <div class="campo"><span>Descanso</span><button data-ajuste="descanso,-15">−</button><b id="cfgDescanso">1:00</b><button data-ajuste="descanso,15">+</button></div>
+    <div class="campo"><span>Rounds</span><button data-ajuste="rounds,-1">−</button><b id="cfgRounds">5</b><button data-ajuste="rounds,1">+</button></div>
+  </div>
+
+  <div id="controles">
+    <button class="principal" id="btnIniciar">▶ Iniciar</button>
+    <button id="btnPausar">⏸ Pausar</button>
+    <button id="btnZerar">↺ Zerar</button>
+    <button data-preset="300,60,5">Jiu-Jitsu 5×5</button>
+    <button data-preset="240,60,5">Judô 4×5</button>
+    <button data-preset="180,60,6">Capoeira 3×6</button>
+    <button id="btnMusica">🎵 Música</button>
+    <button id="btnTela">⛶ Tela cheia</button>
+  </div>
+
+  <div id="spotify">
+    <h2>🎵 Música do treino</h2>
+    <p>Cole o link de uma playlist do Spotify e toque em Carregar. A música toca aqui na TV enquanto o timer roda na outra aba — volte com o botão abaixo sem parar a música.</p>
+    <input id="linkPlaylist" placeholder="https://open.spotify.com/playlist/...">
+    <div>
+      <button class="principal" id="btnCarregar">Carregar playlist</button>
+      <button id="btnAbrirSpotify">Abrir Spotify</button>
+      <button id="btnVoltar">← Voltar ao timer</button>
+    </div>
+    <iframe id="player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+  </div>
+
+<script>
+var cfg = { round: 300, descanso: 60, rounds: 5 };
+try { var salvo = JSON.parse(localStorage.getItem('dojo126-timer') || 'null'); if (salvo) cfg = salvo; } catch(e) {}
+
+var estado = 'pronto'; // pronto | preparo | round | descanso | fim
+var restante = cfg.round;
+var roundAtual = 1;
+var rodando = false;
+var ultimoTick = null;
+var ultimoSegundoApitado = null;
+var audio = null;
+
+function fmt(s){ s = Math.max(0, Math.ceil(s)); var m = Math.floor(s/60), r = s%60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+
+function desenhar(){
+  document.getElementById('relogio').textContent = fmt(restante);
+  document.getElementById('round').textContent = estado==='fim' ? 'Treino encerrado' : ('Round ' + roundAtual + ' de ' + cfg.rounds);
+  document.getElementById('cfgRound').textContent = fmt(cfg.round);
+  document.getElementById('cfgDescanso').textContent = fmt(cfg.descanso);
+  document.getElementById('cfgRounds').textContent = cfg.rounds;
+  var fase = document.getElementById('fase');
+  var corpo = document.body;
+  corpo.className = '';
+  if (estado==='pronto'){ fase.textContent = 'Pronto'; }
+  else if (estado==='preparo'){ fase.textContent = 'Prepare-se'; corpo.className='verde'; }
+  else if (estado==='round'){
+    if (restante <= 5){ fase.textContent = 'Encerrando'; corpo.className='vermelho'; }
+    else if (restante > cfg.round - 5){ fase.textContent = 'Valendo'; corpo.className='verde'; }
+    else fase.textContent = 'Valendo';
+  }
+  else if (estado==='descanso'){ fase.textContent = 'Descanso'; corpo.className='descanso'; }
+  else if (estado==='fim'){ fase.textContent = 'Fim do treino'; corpo.className='verde'; }
+  document.getElementById('btnIniciar').textContent = rodando ? '▶ Rodando' : (estado==='pronto'||estado==='fim' ? '▶ Iniciar' : '▶ Continuar');
+}
+
+function apitar(freq, dur, quando){
+  if (!audio) return;
+  var o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'square'; o.frequency.value = freq;
+  var t = audio.currentTime + (quando||0);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(audio.destination);
+  o.start(t); o.stop(t+dur+0.05);
+}
+function apitoCurto(){ apitar(880, 0.18); }
+function buzina(){ apitar(440, 1.2); apitar(440, 1.2, 0.02); }
+function apitoInicio(){ apitar(660,0.15); apitar(990,0.35,0.2); }
+
+function garantirAudio(){
+  if (!audio) { try { audio = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
+  if (audio && audio.state === 'suspended') audio.resume();
+}
+
+function avancar(){
+  if (estado==='preparo'){ estado='round'; restante=cfg.round; ultimoSegundoApitado=null; apitoInicio(); }
+  else if (estado==='round'){
+    buzina();
+    if (roundAtual >= cfg.rounds){ estado='fim'; restante=0; rodando=false; }
+    else { estado='descanso'; restante=cfg.descanso; ultimoSegundoApitado=null; }
+  }
+  else if (estado==='descanso'){ roundAtual++; estado='round'; restante=cfg.round; ultimoSegundoApitado=null; apitoInicio(); }
+}
+
+function tick(agora){
+  if (!rodando) return;
+  if (ultimoTick === null) ultimoTick = agora;
+  var dt = (agora - ultimoTick)/1000;
+  ultimoTick = agora;
+  restante -= dt;
+  var seg = Math.ceil(restante);
+  if ((estado==='round' || estado==='preparo' || estado==='descanso') && seg <= 5 && seg >= 1 && seg !== ultimoSegundoApitado){
+    ultimoSegundoApitado = seg; apitoCurto();
+  }
+  if (restante <= 0) avancar();
+  desenhar();
+  if (rodando) requestAnimationFrame(tick);
+}
+
+document.getElementById('btnIniciar').onclick = function(){
+  garantirAudio();
+  if (estado==='pronto' || estado==='fim'){ estado='preparo'; restante=10; roundAtual=1; ultimoSegundoApitado=null; }
+  if (!rodando){ rodando=true; ultimoTick=null; requestAnimationFrame(tick); }
+  desenhar();
+};
+document.getElementById('btnPausar').onclick = function(){ rodando=false; ultimoTick=null; desenhar(); };
+document.getElementById('btnZerar').onclick = function(){ rodando=false; estado='pronto'; restante=cfg.round; roundAtual=1; ultimoTick=null; desenhar(); };
+document.getElementById('btnTela').onclick = function(){
+  var el = document.documentElement;
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (el.requestFullscreen) el.requestFullscreen();
+};
+
+var botoes = document.querySelectorAll('[data-ajuste]');
+for (var i=0;i<botoes.length;i++) botoes[i].onclick = function(){
+  var p = this.getAttribute('data-ajuste').split(',');
+  var campo = p[0], delta = parseInt(p[1],10);
+  if (campo==='rounds') cfg.rounds = Math.min(30, Math.max(1, cfg.rounds+delta));
+  else cfg[campo] = Math.min(1800, Math.max(15, cfg[campo]+delta));
+  try { localStorage.setItem('dojo126-timer', JSON.stringify(cfg)); } catch(e){}
+  if (estado==='pronto') restante = cfg.round;
+  desenhar();
+};
+var presets = document.querySelectorAll('[data-preset]');
+for (var j=0;j<presets.length;j++) presets[j].onclick = function(){
+  var p = this.getAttribute('data-preset').split(',');
+  cfg = { round:+p[0], descanso:+p[1], rounds:+p[2] };
+  try { localStorage.setItem('dojo126-timer', JSON.stringify(cfg)); } catch(e){}
+  rodando=false; estado='pronto'; restante=cfg.round; roundAtual=1;
+  desenhar();
+};
+
+// Spotify
+var painel = document.getElementById('spotify');
+document.getElementById('btnMusica').onclick = function(){ painel.className='aberto'; };
+document.getElementById('btnVoltar').onclick = function(){ painel.className=''; };
+document.getElementById('btnAbrirSpotify').onclick = function(){ window.open('https://open.spotify.com','_blank'); };
+function carregarPlaylist(link){
+  var m = (link||'').match(/(playlist|album|artist)\/([A-Za-z0-9]+)/);
+  if (!m) return false;
+  document.getElementById('player').src = 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator&theme=0';
+  try { localStorage.setItem('dojo126-playlist', link); } catch(e){}
+  return true;
+}
+document.getElementById('btnCarregar').onclick = function(){
+  if (!carregarPlaylist(document.getElementById('linkPlaylist').value))
+    alert('Link não reconhecido. Cole o link de uma playlist do Spotify.');
+};
+try {
+  var playlistSalva = localStorage.getItem('dojo126-playlist');
+  if (playlistSalva){ document.getElementById('linkPlaylist').value = playlistSalva; carregarPlaylist(playlistSalva); }
+} catch(e){}
+
+// Controle remoto / teclado: espaço inicia/pausa, setas navegam entre botões
+document.addEventListener('keydown', function(e){
+  if (e.code==='Space' && document.activeElement.tagName!=='INPUT'){
+    e.preventDefault();
+    if (rodando) document.getElementById('btnPausar').click();
+    else document.getElementById('btnIniciar').click();
+  }
+});
+
+desenhar();
+</script>
+</body>
+</html>
