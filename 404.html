@@ -17,7 +17,7 @@
       // aplica antes da primeira pintura para não piscar a cor errada.
       try {
         var bgTheme = localStorage.getItem('dojo126-bg-theme')
-        var bgColors = { branco: '#ffffff', preto: '#000000', caramelo: '#7c4f24', 'verde-militar': '#454d1f' }
+        var bgColors = { preto: '#000000', 'verde-militar': '#2f3616' }
         if (bgColors[bgTheme]) {
           document.documentElement.dataset.bgTheme = bgTheme
           document.querySelector('meta[name="theme-color"]').setAttribute('content', bgColors[bgTheme])
@@ -25,8 +25,8 @@
         }
       } catch (e) { /* sem armazenamento: fica o preto padrão */ }
     </script>
-    <script type="module" crossorigin src="/assets/index-C7eI8Gky.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BVYc5eQv.css">
+    <script type="module" crossorigin src="/assets/index-Ck-HakCc.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-kr_3ki8M.css">
   </head>
   <body>
     <div id="root"></div>
