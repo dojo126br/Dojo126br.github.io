@@ -34,6 +34,18 @@
   #spotify p{font-size:2.4vh;color:#d6d3d1;max-width:80vw;text-align:center;line-height:1.5}
   #spotify input{width:min(80vw,700px);padding:1.6vh;font-size:2.4vh;border-radius:12px;border:2px solid #44403c;background:#1c1917;color:#fff}
   #spotify iframe{width:min(90vw,760px);height:46vh;border:0;border-radius:16px;background:#121212}
+  /* TV 32" (720p/1080p, 16:9): relógio grande, controles compactos numa faixa só */
+  @media (min-aspect-ratio: 16/10){
+    #logo{height:13vh}
+    #fase{font-size:4vh;margin-top:.5vh}
+    #relogio{font-size:36vh}
+    #round{font-size:3.6vh}
+    #config{margin-top:1.8vh;gap:3vw}
+    .campo b{font-size:3vh;min-width:7vw}
+    #controles{margin-top:2vh;flex-wrap:nowrap}
+    button{font-size:2.2vh;padding:1.4vh 1.6vw;white-space:nowrap}
+    button.principal{font-size:2.8vh;padding:1.5vh 2.6vw}
+  }
 </style>
 </head>
 <body>
