@@ -117,9 +117,9 @@ function apitar(freq, dur, quando){
   o.connect(g); g.connect(audio.destination);
   o.start(t); o.stop(t+dur+0.05);
 }
-function apitoCurto(){ apitar(880, 0.22); apitar(1320, 0.22); }
-function buzina(){ apitar(440, 1.6); apitar(554, 1.6); apitar(659, 1.6); }
-function apitoInicio(){ apitar(660,0.2); apitar(990,0.2); apitar(990,0.5,0.22); apitar(1485,0.5,0.22); }
+function apitoCurto(){ apitar(1568,0.7); apitar(2093,0.7); }
+function buzina(){ apitar(1568,1.8); apitar(2093,1.8); apitar(2637,1.2); apitar(1568,1.8,0.9); apitar(2093,1.8,0.9); }
+function apitoInicio(){ apitar(1568,1.8); apitar(2093,1.8); apitar(2637,1.2); }
 
 function garantirAudio(){
   if (!audio) { try { audio = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
