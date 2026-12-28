@@ -31,12 +31,6 @@
   .campo span{display:block;font-size:2vh;color:#a8a29e;text-transform:uppercase;letter-spacing:.15em;margin-bottom:.6vh}
   .campo b{font-size:3.4vh;min-width:9vw;display:inline-block}
   .campo button{padding:.8vh 1.4vw;font-size:2.6vh}
-  #spotify{display:none;position:fixed;inset:0;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:3vh}
-  #spotify.aberto{display:flex}
-  #spotify h2{font-size:4vh}
-  #spotify p{font-size:2.4vh;color:#d6d3d1;max-width:80vw;text-align:center;line-height:1.5}
-  #spotify input{width:min(80vw,700px);padding:1.6vh;font-size:2.4vh;border-radius:12px;border:2px solid #44403c;background:#1c1917;color:#fff}
-  #spotify iframe{width:min(90vw,760px);height:46vh;border:0;border-radius:16px;background:#121212}
   /* TV 32" (720p/1080p, 16:9): relógio grande, controles compactos numa faixa só */
   @media (min-aspect-ratio: 16/10){
     #logo img{height:11vh;width:11vh;object-fit:cover;object-position:center 28%;mix-blend-mode:screen}
@@ -74,26 +68,8 @@
     <button data-preset="300,60,5">Jiu-Jitsu 5×5</button>
     <button data-preset="240,60,5">Judô 4×5</button>
     <button data-preset="180,60,6">Capoeira 3×6</button>
-    <button id="btnMusica">🎵 Música</button>
-    <button id="btnTela">⛶ Tela cheia</button>
   </div>
 
-  <div id="spotify">
-    <h2>🎵 Música do treino</h2>
-    <p>Escolha uma das suas playlists. A música toca aqui na TV enquanto o timer roda — volte com o botão abaixo sem parar a música.</p>
-    <div>
-      <button data-playlist="https://open.spotify.com/playlist/2N6ujGS9n2kzRrEp6hhos1">🎵 Playlist 1</button>
-      <button data-playlist="https://open.spotify.com/playlist/07zvkTijNZlctl3J4CemTq">🎵 Playlist 2</button>
-      <button data-playlist="https://open.spotify.com/artist/78nr1pVnDR7qZH6QbVMYZf">🎵 Artista</button>
-    </div>
-    <input id="linkPlaylist" placeholder="https://open.spotify.com/playlist/...">
-    <div>
-      <button class="principal" id="btnCarregar">Carregar playlist</button>
-      <button id="btnAbrirSpotify">Abrir Spotify</button>
-      <button id="btnVoltar">← Voltar ao timer</button>
-    </div>
-    <iframe id="player" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-  </div>
 
 <script>
 var cfg = { round: 300, descanso: 60, rounds: 5 };
@@ -184,11 +160,6 @@ document.getElementById('btnIniciar').onclick = function(){
 };
 document.getElementById('btnPausar').onclick = function(){ rodando=false; ultimoTick=null; desenhar(); };
 document.getElementById('btnZerar').onclick = function(){ rodando=false; estado='pronto'; restante=cfg.round; roundAtual=1; ultimoTick=null; desenhar(); };
-document.getElementById('btnTela').onclick = function(){
-  var el = document.documentElement;
-  if (document.fullscreenElement) document.exitFullscreen();
-  else if (el.requestFullscreen) el.requestFullscreen();
-};
 
 var botoes = document.querySelectorAll('[data-ajuste]');
 for (var i=0;i<botoes.length;i++) botoes[i].onclick = function(){
@@ -209,33 +180,6 @@ for (var j=0;j<presets.length;j++) presets[j].onclick = function(){
   desenhar();
 };
 
-// Spotify
-var painel = document.getElementById('spotify');
-document.getElementById('btnMusica').onclick = function(){ painel.className='aberto'; };
-document.getElementById('btnVoltar').onclick = function(){ painel.className=''; };
-document.getElementById('btnAbrirSpotify').onclick = function(){ window.open('https://open.spotify.com','_blank'); };
-function carregarPlaylist(link){
-  var m = (link||'').match(/(playlist|album|artist)\/([A-Za-z0-9]+)/);
-  if (!m) return false;
-  document.getElementById('player').src = 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator&theme=0';
-  try { localStorage.setItem('dojo126-playlist', link); } catch(e){}
-  return true;
-}
-var botoesPlaylist = document.querySelectorAll('[data-playlist]');
-for (var i=0;i<botoesPlaylist.length;i++){
-  botoesPlaylist[i].onclick = function(){
-    document.getElementById('linkPlaylist').value = this.getAttribute('data-playlist');
-    carregarPlaylist(this.getAttribute('data-playlist'));
-  };
-}
-document.getElementById('btnCarregar').onclick = function(){
-  if (!carregarPlaylist(document.getElementById('linkPlaylist').value))
-    alert('Link não reconhecido. Cole o link de uma playlist do Spotify.');
-};
-try {
-  var playlistSalva = localStorage.getItem('dojo126-playlist') || 'https://open.spotify.com/playlist/2N6ujGS9n2kzRrEp6hhos1';
-  if (playlistSalva){ document.getElementById('linkPlaylist').value = playlistSalva; carregarPlaylist(playlistSalva); }
-} catch(e){}
 
 // Controle remoto / teclado: espaço inicia/pausa, setas navegam entre botões
 document.addEventListener('keydown', function(e){
