@@ -110,16 +110,17 @@ function desenhar(){
   document.getElementById('cfgRounds').textContent = cfg.rounds;
   var fase = document.getElementById('fase');
   var corpo = document.body;
-  corpo.className = '';
+  var limpo = corpo.classList.contains('limpo');
+  corpo.className = limpo ? 'limpo' : '';
   if (estado==='pronto'){ fase.textContent = 'Pronto'; }
-  else if (estado==='preparo'){ fase.textContent = 'Prepare-se'; corpo.className='verde'; }
+  else if (estado==='preparo'){ fase.textContent = 'Prepare-se'; corpo.className=(limpo?'limpo ':'')+'verde'; }
   else if (estado==='round'){
-    if (restante <= 5){ fase.textContent = 'Encerrando'; corpo.className='vermelho'; }
-    else if (restante > cfg.round - 5){ fase.textContent = 'Valendo'; corpo.className='verde'; }
+    if (restante <= 5){ fase.textContent = 'Encerrando'; corpo.className=(limpo?'limpo ':'')+'vermelho'; }
+    else if (restante > cfg.round - 5){ fase.textContent = 'Valendo'; corpo.className=(limpo?'limpo ':'')+'verde'; }
     else fase.textContent = 'Valendo';
   }
-  else if (estado==='descanso'){ fase.textContent = 'Descanso'; corpo.className='descanso'; }
-  else if (estado==='fim'){ fase.textContent = 'Fim do treino'; corpo.className='verde'; }
+  else if (estado==='descanso'){ fase.textContent = 'Descanso'; corpo.className=(limpo?'limpo ':'')+'descanso'; }
+  else if (estado==='fim'){ fase.textContent = 'Fim do treino'; corpo.className=(limpo?'limpo ':'')+'verde'; }
   document.getElementById('btnIniciar').textContent = rodando ? '▶ Rodando' : (estado==='pronto'||estado==='fim' ? '▶ Iniciar' : '▶ Continuar');
 }
 
