@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timer — Dojo 126/martial arts</title>
+<title>Timer — Dojo 126/MARTIAL ARTS</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
-  body{display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .3s}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;}
   body.verde{background:#0a2e12}
   body.vermelho{background:#3a0505}
   body.descanso{background:#2a1a00}
   #agora{position:fixed;top:2.5vh;right:3vw;text-align:right;z-index:5}
   #agoraHora{font-size:5vh;font-weight:bold;font-variant-numeric:tabular-nums;line-height:1}
   #agoraData{font-size:2.2vh;color:#a8a29e;text-transform:capitalize;margin-top:.5vh}
-  #logo{position:fixed;top:0.5vh;left:1vw;z-index:5;height:13vh;width:auto;object-fit:contain;mix-blend-mode:screen;mix-blend-mode:screen}
+  #logo{position:fixed;top:0.5vh;left:1vw;z-index:5;height:13vh;width:auto;object-fit:contain;}
   #fase{font-size:4.5vh;font-weight:bold;letter-spacing:.35em;text-transform:uppercase;color:#f97316;margin-top:1vh}
   body.verde #fase{color:#4ade80}
   body.vermelho #fase{color:#f87171}
-  #relogio{font-size:34vh;font-weight:bold;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 40px rgba(255,255,255,.15)}
-  body.vermelho #relogio{color:#ff3b30;animation:pulsa .5s infinite alternate}
+  #relogio{font-size:34vh;font-weight:bold;line-height:1;font-variant-numeric:tabular-nums}
+  body.vermelho #relogio{color:#ff3b30}
   @keyframes pulsa{from{opacity:1}to{opacity:.55}}
   #round{font-size:4vh;color:#d6d3d1;letter-spacing:.2em;text-transform:uppercase}
-  #controles{transition:opacity .6s;display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;margin-top:3vh;padding:0 2vw}
+  #controles{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;margin-top:3vh;padding:0 2vw}
   button{background:#1c1917;color:#fff;border:2px solid #44403c;border-radius:14px;padding:1.6vh 2.2vw;font-size:2.6vh;font-weight:bold;cursor:pointer}
   button:focus{outline:4px solid #f97316;border-color:#f97316}
   button.principal{background:#f97316;border-color:#f97316;color:#000;font-size:3.2vh;padding:1.8vh 3.5vw}
-  #config{transition:opacity .6s;display:flex;gap:2.5vw;margin-top:2.5vh;flex-wrap:wrap;justify-content:center}
+  #config{display:flex;gap:2.5vw;margin-top:2.5vh;flex-wrap:wrap;justify-content:center}
   .campo{text-align:center}
   .campo span{display:block;font-size:2vh;color:#a8a29e;text-transform:uppercase;letter-spacing:.15em;margin-bottom:.6vh}
   .campo b{font-size:3.4vh;min-width:9vw;display:inline-block}
@@ -256,12 +256,9 @@ function atualizarAgora(){
   var d = new Date();
   var h = d.getHours(), m = d.getMinutes();
   document.getElementById('agoraHora').textContent = (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
-  try {
-    document.getElementById('agoraData').textContent =
-      d.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
-  } catch(e) {
-    document.getElementById('agoraData').textContent = d.toLocaleDateString('pt-BR');
-  }
+  var dias = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  var meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  document.getElementById('agoraData').textContent = dias[d.getDay()] + ', ' + d.getDate() + ' de ' + meses[d.getMonth()];
 }
 atualizarAgora();
 setInterval(atualizarAgora, 10000);
