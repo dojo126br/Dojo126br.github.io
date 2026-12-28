@@ -112,13 +112,13 @@ function apitar(freq, dur, quando){
   o.type = 'square'; o.frequency.value = freq;
   var t = audio.currentTime + (quando||0);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.5, t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.95, t+0.02);
   g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
   o.connect(g); g.connect(audio.destination);
   o.start(t); o.stop(t+dur+0.05);
 }
-function apitoCurto(){ apitar(880, 0.18); }
-function buzina(){ apitar(440, 1.2); apitar(440, 1.2, 0.02); }
+function apitoCurto(){ apitar(880, 0.22); apitar(1320, 0.22); }
+function buzina(){ apitar(440, 1.6); apitar(554, 1.6); apitar(659, 1.6); }
 function apitoInicio(){ apitar(660,0.15); apitar(990,0.35,0.2); }
 
 function garantirAudio(){
