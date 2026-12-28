@@ -22,11 +22,11 @@
   body.vermelho #relogio{color:#ff3b30;animation:pulsa .5s infinite alternate}
   @keyframes pulsa{from{opacity:1}to{opacity:.55}}
   #round{font-size:4vh;color:#d6d3d1;letter-spacing:.2em;text-transform:uppercase}
-  #controles{display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;margin-top:3vh;padding:0 2vw}
+  #controles{transition:opacity .6s;display:flex;gap:1.2vw;flex-wrap:wrap;justify-content:center;margin-top:3vh;padding:0 2vw}
   button{background:#1c1917;color:#fff;border:2px solid #44403c;border-radius:14px;padding:1.6vh 2.2vw;font-size:2.6vh;font-weight:bold;cursor:pointer}
   button:focus{outline:4px solid #f97316;border-color:#f97316}
   button.principal{background:#f97316;border-color:#f97316;color:#000;font-size:3.2vh;padding:1.8vh 3.5vw}
-  #config{display:flex;gap:2.5vw;margin-top:2.5vh;flex-wrap:wrap;justify-content:center}
+  #config{transition:opacity .6s;display:flex;gap:2.5vw;margin-top:2.5vh;flex-wrap:wrap;justify-content:center}
   .campo{text-align:center}
   .campo span{display:block;font-size:2vh;color:#a8a29e;text-transform:uppercase;letter-spacing:.15em;margin-bottom:.6vh}
   .campo b{font-size:3.4vh;min-width:9vw;display:inline-block}
@@ -49,6 +49,7 @@
     button{font-size:2.2vh;padding:1.4vh 1.6vw;white-space:nowrap}
     button.principal{font-size:2.8vh;padding:1.5vh 2.6vw}
   }
+  body.limpo #config, body.limpo #controles{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -171,6 +172,7 @@ document.getElementById('btnIniciar').onclick = function(){
   garantirAudio();
   if (estado==='pronto' || estado==='fim'){ estado='preparo'; restante=10; roundAtual=1; ultimoSegundoApitado=null; }
   if (!rodando){ rodando=true; ultimoTick=null; requestAnimationFrame(tick); }
+  setTimeout(function(){ if (typeof agendarLimpeza==='function') agendarLimpeza(); }, 50);
   desenhar();
 };
 document.getElementById('btnPausar').onclick = function(){ rodando=false; ultimoTick=null; desenhar(); };
@@ -231,6 +233,20 @@ document.addEventListener('keydown', function(e){
 });
 
 desenhar();
+
+// Tela limpa: controles somem 8s depois de iniciar; qualquer tecla/toque traz de volta
+var timerLimpo = null;
+function agendarLimpeza(){
+  clearTimeout(timerLimpo);
+  if (rodando) timerLimpo = setTimeout(function(){ document.body.classList.add('limpo'); }, 8000);
+}
+function mostrarControles(){
+  document.body.classList.remove('limpo');
+  agendarLimpeza();
+}
+document.addEventListener('keydown', mostrarControles);
+document.addEventListener('click', mostrarControles);
+setInterval(function(){ if (!rodando) document.body.classList.remove('limpo'); }, 2000);
 
 // Relógio atual pequeno no canto, com data
 function atualizarAgora(){
