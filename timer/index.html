@@ -119,7 +119,6 @@ function desenhar(){
   else if (estado==='round'){
     if (restante <= 10){ fase.textContent = 'Encerrando'; corpo.className=(limpo?'limpo ':'')+'vermelho'; }
     else { fase.textContent = 'Valendo'; }
-    else fase.textContent = 'Valendo';
   }
   else if (estado==='descanso'){ fase.textContent = 'Descanso'; corpo.className=(limpo?'limpo ':'')+'descanso'; }
   else if (estado==='fim'){ fase.textContent = 'Fim do treino'; corpo.className=(limpo?'limpo ':'')+'verde'; }
