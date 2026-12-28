@@ -117,8 +117,8 @@ function desenhar(){
   if (estado==='pronto'){ fase.textContent = 'Pronto'; }
   else if (estado==='preparo'){ fase.textContent = 'Prepare-se'; corpo.className=(limpo?'limpo ':'')+'verde'; }
   else if (estado==='round'){
-    if (restante <= 5){ fase.textContent = 'Encerrando'; corpo.className=(limpo?'limpo ':'')+'vermelho'; }
-    else if (restante > cfg.round - 5){ fase.textContent = 'Valendo'; corpo.className=(limpo?'limpo ':'')+'verde'; }
+    if (restante <= 10){ fase.textContent = 'Encerrando'; corpo.className=(limpo?'limpo ':'')+'vermelho'; }
+    else { fase.textContent = 'Valendo'; }
     else fase.textContent = 'Valendo';
   }
   else if (estado==='descanso'){ fase.textContent = 'Descanso'; corpo.className=(limpo?'limpo ':'')+'descanso'; }
