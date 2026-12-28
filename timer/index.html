@@ -221,7 +221,7 @@ document.getElementById('btnCarregar').onclick = function(){
     alert('Link não reconhecido. Cole o link de uma playlist do Spotify.');
 };
 try {
-  var playlistSalva = localStorage.getItem('dojo126-playlist') || 'https://open.spotify.com/artist/78nr1pVnDR7qZH6QbVMYZf';
+  var playlistSalva = localStorage.getItem('dojo126-playlist') || 'https://open.spotify.com/playlist/2N6ujGS9n2kzRrEp6hhos1';
   if (playlistSalva){ document.getElementById('linkPlaylist').value = playlistSalva; carregarPlaylist(playlistSalva); }
 } catch(e){}
 
