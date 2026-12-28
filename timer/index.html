@@ -80,7 +80,12 @@
 
   <div id="spotify">
     <h2>🎵 Música do treino</h2>
-    <p>Cole o link de uma playlist do Spotify e toque em Carregar. A música toca aqui na TV enquanto o timer roda na outra aba — volte com o botão abaixo sem parar a música.</p>
+    <p>Escolha uma das suas playlists. A música toca aqui na TV enquanto o timer roda — volte com o botão abaixo sem parar a música.</p>
+    <div>
+      <button data-playlist="https://open.spotify.com/playlist/2N6ujGS9n2kzRrEp6hhos1">🎵 Playlist 1</button>
+      <button data-playlist="https://open.spotify.com/playlist/07zvkTijNZlctl3J4CemTq">🎵 Playlist 2</button>
+      <button data-playlist="https://open.spotify.com/artist/78nr1pVnDR7qZH6QbVMYZf">🎵 Artista</button>
+    </div>
     <input id="linkPlaylist" placeholder="https://open.spotify.com/playlist/...">
     <div>
       <button class="principal" id="btnCarregar">Carregar playlist</button>
@@ -215,6 +220,13 @@ function carregarPlaylist(link){
   document.getElementById('player').src = 'https://open.spotify.com/embed/' + m[1] + '/' + m[2] + '?utm_source=generator&theme=0';
   try { localStorage.setItem('dojo126-playlist', link); } catch(e){}
   return true;
+}
+var botoesPlaylist = document.querySelectorAll('[data-playlist]');
+for (var i=0;i<botoesPlaylist.length;i++){
+  botoesPlaylist[i].onclick = function(){
+    document.getElementById('linkPlaylist').value = this.getAttribute('data-playlist');
+    carregarPlaylist(this.getAttribute('data-playlist'));
+  };
 }
 document.getElementById('btnCarregar').onclick = function(){
   if (!carregarPlaylist(document.getElementById('linkPlaylist').value))
