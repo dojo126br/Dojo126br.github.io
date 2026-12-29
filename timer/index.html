@@ -217,6 +217,34 @@ function atualizarAgora(){
 }
 atualizarAgora();
 setInterval(atualizarAgora, 10000);
+// Controle pelo aplicativo (administrador/professor): consulta a cada 2s
+var URLB='https://pczocwgtyrwkutqhkxkz.supabase.co/rest/v1/tv_remote?id=eq.1&select=command,seq';
+var CHAVE='sb_publishable_e8P3vkDSUaQY8Kz97enWUQ_jOpKcDcM';
+var ultimoSeqTimer=null;
+function consultarTimer(){
+  var x=new XMLHttpRequest();
+  x.open('GET',URLB,true);
+  x.setRequestHeader('apikey',CHAVE); x.setRequestHeader('Authorization','Bearer '+CHAVE);
+  x.onreadystatechange=function(){
+    if(x.readyState!==4||x.status!==200)return;
+    try{
+      var d=JSON.parse(x.responseText)[0]; if(!d)return;
+      if(ultimoSeqTimer===null){ultimoSeqTimer=d.seq;return;}
+      if(d.seq===ultimoSeqTimer)return;
+      ultimoSeqTimer=d.seq;
+      var cmd=d.command;
+      if(cmd==='timer-iniciar')document.getElementById('btnIniciar').click();
+      else if(cmd==='timer-pausar')document.getElementById('btnPausar').click();
+      else if(cmd==='timer-zerar')document.getElementById('btnZerar').click();
+      else if(cmd==='timer-jiu')presets[0].click();
+      else if(cmd==='timer-judo')presets[1].click();
+      else if(cmd==='timer-capoeira')presets[2].click();
+    }catch(e){}
+  };
+  x.send();
+}
+consultarTimer(); setInterval(consultarTimer,2000);
+
 </script>
 </body>
 </html>
