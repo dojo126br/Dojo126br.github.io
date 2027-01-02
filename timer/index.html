@@ -13,6 +13,7 @@
   body.descanso{background:#2a1a00}
   #agora{position:fixed;top:3.5vh;right:6vw;text-align:right;z-index:5}
   #agoraHora{font-size:5vh;font-weight:bold;font-variant-numeric:tabular-nums;line-height:1}
+  #agoraTemp{font-size:3.2vh;font-weight:bold;color:#fbbf24;margin-top:.6vh;font-variant-numeric:tabular-nums}
   #agoraData{font-size:2.2vh;color:#a8a29e;text-transform:capitalize;margin-top:.5vh}
   #logo{position:fixed;top:1.5vh;left:4vw;z-index:5;height:13vh;width:auto;object-fit:contain;}
   #fase{font-size:4.5vh;font-weight:bold;letter-spacing:.35em;text-transform:uppercase;color:#f97316;margin-top:1vh}
@@ -49,7 +50,7 @@
 </style>
 </head>
 <body>
-  <div id="agora"><div id="agoraHora">--:--</div><div id="agoraData"></div></div>
+  <div id="agora"><div id="agoraHora">--:--</div><div id="agoraTemp"></div><div id="agoraData"></div></div>
   <img id="logo" src="logo-transparente.svg" alt="Dojo 126 MARTIAL ARTS">
   <div id="fase">Pronto</div>
   <div id="relogio">05:00</div>
@@ -217,6 +218,22 @@ function atualizarAgora(){
 }
 atualizarAgora();
 setInterval(atualizarAgora, 10000);
+// Temperatura atual de Currais Novos/RN (Open-Meteo, sem chave), atualiza a cada 15 min
+function atualizarTemp(){
+  var x=new XMLHttpRequest();
+  x.open('GET','https://api.open-meteo.com/v1/forecast?latitude=-6.2667&longitude=-36.5167&current=temperature_2m&timezone=America%2FFortaleza',true);
+  x.onreadystatechange=function(){
+    if(x.readyState!==4||x.status!==200)return;
+    try{
+      var d=JSON.parse(x.responseText);
+      var t=d.current.temperature_2m;
+      document.getElementById('agoraTemp').textContent = Math.round(t) + '°C · Currais Novos';
+    }catch(e){}
+  };
+  x.send();
+}
+atualizarTemp();
+setInterval(atualizarTemp, 900000);
 // Controle pelo aplicativo (administrador/professor): consulta a cada 2s
 var URLB='https://pczocwgtyrwkutqhkxkz.supabase.co/rest/v1/tv_remote?id=eq.1&select=command,seq';
 var CHAVE='sb_publishable_e8P3vkDSUaQY8Kz97enWUQ_jOpKcDcM';
